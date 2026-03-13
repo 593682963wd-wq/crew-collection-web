@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>驻组汇总后台 - {{ plan_name }}</title>
+  <style>
+    :root { --ink:#102131; --muted:#607487; --line:#d7e1ea; --bg:linear-gradient(145deg,#ecf3f8,#f6fbff); --card:#fff; --accent:#145da0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"PingFang SC","SF Pro Text","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+    .wrap { max-width:1320px; margin:20px auto 36px; padding:0 14px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    h1 { margin:0; font-size:30px; }
+    .sub { margin:5px 0 0; color:var(--muted); }
+    .btn { border:0; border-radius:10px; padding:9px 12px; font-weight:700; color:#fff; text-decoration:none; background:linear-gradient(90deg,#0b4f8a,var(--accent)); display:inline-block; }
+    .btn.gray { background:linear-gradient(90deg,#4b5563,#6b7280); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 20px rgba(20,45,75,.06); padding:14px; margin-bottom:12px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .kpi { border:1px solid var(--line); border-radius:10px; padding:10px; background:#fbfdff; }
+    .kpi .label { color:var(--muted); font-size:13px; }
+    .kpi .value { margin-top:6px; font-size:20px; font-weight:700; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    select { border:1px solid var(--line); border-radius:8px; padding:8px; min-width:180px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { border-bottom:1px solid var(--line); text-align:center; padding:8px 7px; vertical-align:top; }
+    th { position:sticky; top:0; z-index:1; background:#f7fbff; color:#184663; font-weight:700; }
+    .small { color:var(--muted); font-size:12px; margin-top:2px; }
+    .routes { white-space:pre-line; min-width:220px; }
+    .table-wrap { overflow:auto; max-height:72vh; border:1px solid var(--line); border-radius:10px; }
+    .station-grid { display:flex; gap:8px; flex-wrap:wrap; min-width:300px; }
+    .station-chip {
+      border:1px solid #cad7e3;
+      border-radius:999px;
+      padding:5px 10px;
+      background:#fff;
+      display:flex;
+      gap:6px;
+      align-items:center;
+      font-weight:650;
+      color:#174868;
+    }
+    .dot-wrap { display:flex; gap:3px; }
+    .dot { width:8px; height:8px; border-radius:999px; display:inline-block; }
+    .dept-cell strong { display:block; }
+    @media (max-width:980px) { .top{flex-direction:column;align-items:flex-start;} .kpis{grid-template-columns:1fr 1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>驻组汇总后台</h1>
+        <p class="sub">计划：{{ plan_name }}。点击填报页选机场后，这里按颜色叠加显示三部门结果。</p>
+      </div>
+      <div class="actions">
+        <a class="btn gray" href="/">返回首页</a>
+        <a class="btn" href="/export.xlsx?plan={{ plan_name }}">导出汇总Excel</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions" style="margin-bottom:10px;">
+        <label for="planSelect"><strong>切换计划</strong></label>
+        <select id="planSelect" onchange="jumpPlan(this.value)">
+          {% for p in plan_options %}
+          <option value="{{ p.name }}" {% if p.name == plan_name %}selected{% endif %}>{{ p.name }} ({{ p.loaded_at }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">飞行部完成</div><div class="value">{{ completion["飞行部"].done }}/{{ completion["飞行部"].total }}</div></div>
+        <div class="kpi"><div class="label">客舱服务部完成</div><div class="value">{{ completion["客舱服务部"].done }}/{{ completion["客舱服务部"].total }}</div></div>
+        <div class="kpi"><div class="label">保卫部完成</div><div class="value">{{ completion["保卫部"].done }}/{{ completion["保卫部"].total }}</div></div>
+        <div class="kpi"><div class="label">总飞机组数</div><div class="value">{{ rows|length }}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>第几架</th>
+              <th>航线清单</th>
+              <th>机场颜色汇总</th>
+              <th>部门填写详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td>{{ r.group_no }}</td>
+              <td class="routes">{{ r.route_block }}</td>
+              <td>
+                <div class="station-grid">
+                  {% for m in r.station_marks %}
+                  <div class="station-chip">
+                    <span>{{ m.station }}</span>
+                    <span class="dot-wrap">
+                      {% for dept in m.departments %}
+                      <span class="dot" style="background: {{ dept_colors[dept] }}" title="{{ dept }}"></span>
+                      {% endfor %}
+                    </span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </td>
+              <td class="dept-cell">
+                <strong style="color: {{ dept_colors['飞行部'] }}">飞行部：{{ r['飞行部_station'] or '未填' }}</strong>
+                {% if r['飞行部_note'] %}<div class="small">备注：{{ r['飞行部_note'] }}</div>{% endif %}
+                <strong style="color: {{ dept_colors['客舱服务部'] }}; margin-top:6px;">客舱服务部：{{ r['客舱服务部_station'] or '未填' }}</strong>
+                {% if r['客舱服务部_note'] %}<div class="small">备注：{{ r['客舱服务部_note'] }}</div>{% endif %}
+                <strong style="color: {{ dept_colors['保卫部'] }}; margin-top:6px;">保卫部：{{ r['保卫部_station'] or '未填' }}</strong>
+                {% if r['保卫部_note'] %}<div class="small">备注：{{ r['保卫部_note'] }}</div>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    function jumpPlan(planName){ if(planName){ window.location.href = "/admin?plan=" + encodeURIComponent(planName); } }
+  </script>
+</body>
+</html>

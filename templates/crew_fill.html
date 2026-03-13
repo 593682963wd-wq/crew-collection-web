@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ department }}填报 - {{ plan_name }}</title>
+  <style>
+    :root {
+      --ink: #132231;
+      --muted: #607285;
+      --line: #d7e2eb;
+      --card: #ffffff;
+      --bg: linear-gradient(150deg, #eef3f8, #f7fbff);
+      --ok: #15803d;
+      --dept-color: {{ dept_colors[department] }};
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "PingFang SC", "SF Pro Text", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); }
+    .wrap { max-width: 1220px; margin: 20px auto 36px; padding: 0 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    h1 { margin: 0; font-size: 34px; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 20px rgba(23, 44, 70, .06); margin-bottom: 12px; }
+    .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: var(--ok); font-weight: 600; }
+    .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab { text-decoration: none; border-radius: 9px; border: 1px solid var(--line); padding: 9px 12px; color: #18455f; background: #fff; font-weight: 650; font-size: 16px; }
+    .tab.active { color: #fff; border-color: var(--dept-color); background: var(--dept-color); }
+    .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); background: #fafcff; font-size: 16px; }
+    .toolbar-copy { color: var(--muted); font-size: 15px; }
+    input[type="text"] { border: 1px solid var(--line); border-radius: 8px; padding: 9px; font-size: 16px; min-width: 180px; }
+    button, .btn { border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; font-size: 16px; }
+    button { background: var(--dept-color); }
+    .btn.gray { background: linear-gradient(90deg, #4b5563, #6b7280); }
+    .group { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .group:last-child { border-bottom: 0; }
+    .group-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .routes { margin: 8px 0; background: #f8fbff; border: 1px solid var(--line); border-radius: 10px; padding: 0; overflow: auto; }
+    table.s26 { border-collapse: collapse; width: max-content; min-width: 100%; table-layout: auto; font-size: 16px; }
+    table.s26 th, table.s26 td { border-bottom: 1px solid #dde8f1; border-right: 1px solid #e8eff5; padding: 5px 8px; white-space: nowrap; text-align: center; vertical-align: middle; overflow: visible; text-overflow: clip; }
+    table.s26 th { position: sticky; top: 0; background: #eef5fb; z-index: 1; color: #1a4d70; }
+    table.s26 th.bottom-col, table.s26 td.bottom-col { width: 56px; min-width: 56px; padding: 5px 4px; }
+    table.s26 th.focus-col { background: #d9ebfb; color: #0f3f63; font-weight: 800; }
+    table.s26 td.focus-col { background: #f5faff; }
+    table.s26 th.shrink-col, table.s26 td.shrink-col { min-width: 56px; }
+    table.s26 th.route-col, table.s26 td.route-col { min-width: 220px; }
+    table.s26 th.week-col, table.s26 td.week-col {
+      min-width: 176px;
+      width: 176px;
+      max-width: 176px;
+      padding-left: 4px;
+      padding-right: 4px;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    table.s26 th.focus-col, table.s26 td.focus-col { min-width: 96px; }
+    table.s26 th.flight-col, table.s26 td.flight-col {
+      min-width: 96px;
+      white-space: nowrap;
+      line-height: 1.1;
+      font-size: 16px;
+    }
+    table.s26 th.route-col, table.s26 td.route-col {
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .station-token {
+      border: 1px solid #c6d5e3;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 650;
+      color: #174868;
+      line-height: 1;
+    }
+    .station-token.selected {
+      border-color: var(--dept-color);
+      background: color-mix(in srgb, var(--dept-color) 12%, white);
+      color: var(--dept-color);
+    }
+    .week-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 24px;
+      margin: 2px;
+      border: 1px solid #c6d5e3;
+      border-radius: 999px;
+      background: #fff;
+      color: #174868;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+    .week-token.selected {
+      border-color: var(--dept-color);
+      background: color-mix(in srgb, var(--dept-color) 14%, white);
+      color: var(--dept-color);
+    }
+    .week-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 2px;
+      min-width: 164px;
+      white-space: nowrap;
+    }
+    .bottom-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--dept-color);
+      cursor: pointer;
+    }
+    .bottom-select {
+      width: 62px;
+      border: 1px solid #c6d5e3;
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 14px;
+      color: #174868;
+      background: #fff;
+    }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #d9e6f2;
+      border-radius: 10px;
+      background: #f9fcff;
+    }
+    .config-grid label {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .config-grid select,
+    .config-grid input[type="text"],
+    .config-grid input[type="number"] {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    .hint { color: var(--muted); font-size: 15px; }
+    .current { margin-top: 6px; font-size: 17px; color: #0f4e7a; text-align: center; }
+    .ring-result {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border: 1px solid #c9ddef;
+      background: #f2f8ff;
+      border-radius: 8px;
+      color: #0e3f65;
+      font-size: 17px;
+    }
+    .summary-text {
+      margin-bottom: 8px;
+      font-size: 16px;
+      color: #18455f;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid #d7e2eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .summary-table th,
+    .summary-table td {
+      border-bottom: 1px solid #e3edf5;
+      padding: 8px 10px;
+      font-size: 15px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .summary-table th {
+      background: #eaf3fb;
+      color: #13496e;
+      font-weight: 700;
+    }
+    .summary-table td:nth-child(3) {
+      text-align: left;
+    }
+    @media (max-width: 900px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .toolbar { flex-direction: column; align-items: flex-start; }
+      .input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>{{ department }}空勤组环填报</h1>
+      </div>
+      <div>
+        <a class="btn gray" href="/">返回首页</a>
+        <a class="btn gray" href="/admin?plan={{ plan_name }}">查看汇总</a>
+        <a class="btn gray" href="{{ department_export_path }}">导出本部门Excel</a>
+        <a class="btn gray" href="{{ department_package_path }}">导出回传包</a>
+      </div>
+    </div>
+
+    <div class="dept-tabs">
+      {% for d in departments %}
+      <a class="tab {% if d == department %}active{% endif %}" href="/d/{{ dept_name_to_code[d] }}?plan={{ plan_name }}">{{ d }}</a>
+      {% endfor %}
+    </div>
+
+    {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+
+    <form method="post" action="{{ submit_path }}" id="fill-form">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <label for="submitter"><strong>填报人</strong></label>
+            <input id="submitter" name="submitter" type="text" placeholder="请输入姓名/岗位">
+            <div class="toolbar-copy">每行可直接指定到不同置底组；点击班期数字会按当前飞机拆成“已选班期/剩余班期”两套计划。</div>
+          </div>
+          <button type="submit">保存本部门填报</button>
+        </div>
+        <input type="hidden" name="bottom_assignments" id="bottom_assignments" value="{% for excel_row, bucket_no in bottom_assignments.items()|sort %}{{ excel_row }}:{{ bucket_no }}{% if not loop.last %},{% endif %}{% endfor %}">
+
+        {% for g in groups %}
+        {% set entry = entries.get(g.group_no, {}) %}
+        {% set selected_station = entry.station %}
+        {% set selected_tokens = entry.station_tokens or [] %}
+        {% set show_b = 1 in g.visible_col_indexes %}
+        {% set show_c = 2 in g.visible_col_indexes %}
+        {% set show_e_to_k = (4 in g.visible_col_indexes) or (5 in g.visible_col_indexes) or (6 in g.visible_col_indexes) or (7 in g.visible_col_indexes) or (8 in g.visible_col_indexes) or (9 in g.visible_col_indexes) or (10 in g.visible_col_indexes) %}
+        {% set show_l = 11 in g.visible_col_indexes %}
+        {% set show_m = 12 in g.visible_col_indexes %}
+        {% set show_n = 13 in g.visible_col_indexes %}
+        {% set show_o = 14 in g.visible_col_indexes %}
+        {% set show_p = 15 in g.visible_col_indexes %}
+        {% set show_q = 16 in g.visible_col_indexes %}
+        {% set show_r = 17 in g.visible_col_indexes %}
+        <input
+          type="hidden"
+          name="week_days_group_{{ g.base_group_no }}"
+          class="week-hidden"
+          data-base-group="{{ g.base_group_no }}"
+          value="{{ week_selection_map.get(g.base_group_no, '') }}"
+        >
+        <div class="group">
+          <div class="group-head">
+            <strong>{{ g.display_name or ('第 ' ~ g.group_no ~ ' 架（连线组）') }}</strong>
+            <span class="hint">本组共 {{ g.flights|length }} 条航线{% if g.week_selected %}，已选班期：{{ g.week_selected }}{% endif %}</span>
+          </div>
+
+          <input type="hidden" name="station_tokens_group_{{ g.group_no }}" id="station_tokens_group_{{ g.group_no }}" value="{{ selected_tokens|join(',') }}">
+
+          <div class="routes" data-group="{{ g.group_no }}">
+            <table class="s26">
+              <thead>
+                <tr>
+                  <th class="bottom-col">置底组</th>
+                  <th class="focus-col shrink-col flight-col">航班号</th>
+                  {% if show_b %}<th class="shrink-col">架次</th>{% endif %}
+                  {% if show_c %}<th class="shrink-col">过夜</th>{% endif %}
+                  <th class="focus-col route-col">航线</th>
+                  {% if show_e_to_k %}<th class="week-col">班期</th>{% endif %}
+                  {% if show_l %}<th class="focus-col">航站</th>{% endif %}
+                  {% if show_m %}<th class="focus-col">计划</th>{% endif %}
+                  {% if show_n %}<th class="focus-col">计划</th>{% endif %}
+                  {% if show_o %}<th class="focus-col">航站</th>{% endif %}
+                  {% if show_p %}<th class="focus-col">计划</th>{% endif %}
+                  {% if show_q %}<th class="focus-col">计划</th>{% endif %}
+                  {% if show_r %}<th class="focus-col">航站</th>{% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in g.table_rows %}
+                <tr>
+                  <td class="bottom-col">
+                    <select
+                      class="bottom-select"
+                      onchange="setBottomBucket({{ row.excel_row }}, this.value)"
+                    >
+                      {% set current_bucket = bottom_assignments.get(row.excel_row, 0) %}
+                      <option value="0" {% if current_bucket == 0 %}selected{% endif %}>-</option>
+                      {% for bucket_no in range(1, 7) %}
+                      <option value="{{ bucket_no }}" {% if current_bucket == bucket_no %}selected{% endif %}>{{ bucket_no }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td class="focus-col shrink-col flight-col">{{ row.row_values[0] if row.row_values|length > 0 else '' }}</td>
+                  {% if show_b %}<td class="shrink-col">{{ row.row_values[1] if row.row_values|length > 1 else '' }}</td>{% endif %}
+                  {% if show_c %}<td class="shrink-col">{{ row.row_values[2] if row.row_values|length > 2 else '' }}</td>{% endif %}
+                  <td class="focus-col route-col">{{ row.row_values[3] if row.row_values|length > 3 else '' }}</td>
+                  {% if show_e_to_k %}
+                  <td class="week-col">
+                    <div class="week-wrap">
+                    {% set week_text = row.week_display if row.week_display is defined else '' %}
+                    {% if not week_text %}
+                      {% set ns = namespace(days=[]) %}
+                      {% for idx in range(4,11) %}
+                        {% if row.row_values|length > idx and row.row_values[idx] %}
+                          {% set _ = ns.days.append((row.row_values[idx]|string)|replace(' ','')) %}
+                        {% endif %}
+                      {% endfor %}
+                      {% set week_text = ns.days|join('') %}
+                    {% endif %}
+                    {% for digit in week_text %}
+                    <button
+                      type="button"
+                      class="week-token {% if digit in (g.week_selected or '') %}selected{% endif %}"
+                      onclick="toggleWeekday({{ g.base_group_no }}, '{{ digit }}')"
+                    >{{ digit }}</button>
+                    {% endfor %}
+                    </div>
+                  </td>
+                  {% endif %}
+                  {% set found_l = row.selectable_by_col.get('L') %}
+                  {% set found_o = row.selectable_by_col.get('O') %}
+                  {% set found_r = row.selectable_by_col.get('R') %}
+                  {% if show_l %}
+                  <td class="focus-col">
+                    {% if found_l %}
+                    <button
+                      type="button"
+                      class="station-token {% if found_l.token in selected_tokens %}selected{% endif %}"
+                      data-group="{{ g.group_no }}"
+                      data-station="{{ found_l.name }}"
+                      data-token="{{ found_l.token }}"
+                      onclick='toggleAirport({{ g.group_no }}, {{ found_l.name|tojson }}, {{ found_l.token|tojson }})'
+                    >{{ found_l.name }}</button>
+                    {% else %}{{ row.row_values[11] if row.row_values|length > 11 else '' }}{% endif %}
+                  </td>
+                  {% endif %}
+                  {% if show_m %}<td class="focus-col">{{ row.display_values[12] if row.display_values|length > 12 else '' }}</td>{% endif %}
+                  {% if show_n %}<td class="focus-col">{{ row.display_values[13] if row.display_values|length > 13 else '' }}</td>{% endif %}
+                  {% if show_o %}
+                  <td class="focus-col">
+                    {% if found_o %}
+                    <button
+                      type="button"
+                      class="station-token {% if found_o.token in selected_tokens %}selected{% endif %}"
+                      data-group="{{ g.group_no }}"
+                      data-station="{{ found_o.name }}"
+                      data-token="{{ found_o.token }}"
+                      onclick='toggleAirport({{ g.group_no }}, {{ found_o.name|tojson }}, {{ found_o.token|tojson }})'
+                    >{{ found_o.name }}</button>
+                    {% else %}{{ row.row_values[14] if row.row_values|length > 14 else '' }}{% endif %}
+                  </td>
+                  {% endif %}
+                  {% if show_p %}<td class="focus-col">{{ row.display_values[15] if row.display_values|length > 15 else '' }}</td>{% endif %}
+                  {% if show_q %}<td class="focus-col">{{ row.display_values[16] if row.display_values|length > 16 else '' }}</td>{% endif %}
+                  {% if show_r %}
+                  <td class="focus-col">
+                    {% if found_r %}
+                    <button
+                      type="button"
+                      class="station-token {% if found_r.token in selected_tokens %}selected{% endif %}"
+                      data-group="{{ g.group_no }}"
+                      data-station="{{ found_r.name }}"
+                      data-token="{{ found_r.token }}"
+                      onclick='toggleAirport({{ g.group_no }}, {{ found_r.name|tojson }}, {{ found_r.token|tojson }})'
+                    >{{ found_r.name }}</button>
+                    {% else %}{{ row.row_values[17] if row.row_values|length > 17 else '' }}{% endif %}
+                  </td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="current" id="current_{{ g.group_no }}">当前选择：{{ selected_station or '未选择' }}</div>
+          <div class="ring-result" id="ring_result_{{ g.group_no }}" data-summary-group="{{ g.group_no }}">
+            <div class="summary-text" id="summary_text_{{ g.group_no }}">{{ g.summary_text or '未选择换组点，暂未形成机组拆分结果。' }}</div>
+            <div id="summary_table_{{ g.group_no }}">
+              {% if g.summary_rows %}
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>套组</th>
+                    <th>换组地点</th>
+                    <th>组环连线</th>
+                    <th>签到时间</th>
+                    {% if department == '飞行部' %}<th>飞行时间余度</th>{% endif %}
+                    <th>值勤期余度</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in g.summary_rows %}
+                  <tr>
+                    <td>{{ item.index }}</td>
+                    <td>{{ item.swap_station }}</td>
+                    <td>{{ item.line }}</td>
+                    <td>{{ item.signin }}</td>
+                    {% if department == '飞行部' %}<td>{{ item.flight_margin }}</td>{% endif %}
+                    <td>{{ item.duty_margin }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% else %}
+              <div>未生成统计结果。</div>
+              {% endif %}
+            </div>
+          </div>
+          <script id="group_rows_{{ g.group_no }}" type="application/json">{{ g.js_rows|tojson }}</script>
+
+          {% set cfg = entry.config or {} %}
+          {% if department != '飞行部' %}
+          <div class="config-grid">
+            {% if department == '客舱服务部' %}
+            <div>
+              <label>机型</label>
+              <select
+                name="aircraft_type_group_{{ g.group_no }}"
+                id="aircraft_type_group_{{ g.group_no }}"
+                onchange="refreshComputed({{ g.group_no }})"
+              >
+                <option value="" {% if not cfg.aircraft_type %}selected{% endif %}>未选</option>
+                <option value="A319" {% if cfg.aircraft_type == 'A319' %}selected{% endif %}>A319</option>
+                <option value="A320" {% if cfg.aircraft_type == 'A320' %}selected{% endif %}>A320</option>
+                <option value="A321" {% if cfg.aircraft_type == 'A321' %}selected{% endif %}>A321</option>
+              </select>
+            </div>
+            {% else %}
+            <input type="hidden" name="aircraft_type_group_{{ g.group_no }}" id="aircraft_type_group_{{ g.group_no }}" value="{{ cfg.aircraft_type or '' }}">
+            {% endif %}
+            <div>
+              <label>额外人数</label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                name="extra_people_group_{{ g.group_no }}"
+                id="extra_people_group_{{ g.group_no }}"
+                value="{{ cfg.extra_people or '0' }}"
+                oninput="refreshComputed({{ g.group_no }})"
+              >
+            </div>
+          </div>
+          {% else %}
+          <input type="hidden" name="aircraft_type_group_{{ g.group_no }}" id="aircraft_type_group_{{ g.group_no }}" value="{{ cfg.aircraft_type or '' }}">
+          <input type="hidden" name="extra_people_group_{{ g.group_no }}" id="extra_people_group_{{ g.group_no }}" value="{{ cfg.extra_people or '0' }}">
+          {% endif %}
+
+          <div class="input-row">
+            <div>
+              <button type="button" onclick="clearAirport({{ g.group_no }})">{% if g.is_bottom_group %}清空本置底组选择{% else %}清空本架选择{% endif %}</button>
+            </div>
+            <div>
+              <label>备注（可选）</label>
+              <input type="text" name="note_group_{{ g.group_no }}" value="{{ entry.note }}" placeholder="如：飞行时限达到需在昆明换组">
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const CURRENT_DEPARTMENT = {{ department|tojson }};
+    const TRAVEL_MINUTES = {
+      '昆明': 25,
+      '版纳': 30,
+      '长沙': 50,
+      '青岛': 50,
+      '南京': 20,
+      '无锡': 30,
+      '保山': 30,
+      '南昌': 50,
+      '深圳': 30,
+      '成都天府': 40,
+      '海拉尔': 40
+    };
+    const SIGNIN_RULES = {
+      '客舱服务部': { base: 60, prep: 25 },
+      '保卫部': { base: 60, prep: 15 },
+      '飞行部': { base: 60, prep: 15 }
+    };
+    const DUTY_LIMIT_RULES = {
+      '客舱服务部': { baseHours: 14 },
+      '保卫部': { baseHours: 14 },
+      '飞行部': null
+    };
+    function _readBottomAssignments() {
+      const hidden = document.getElementById('bottom_assignments');
+      if (!hidden || !hidden.value.trim()) return {};
+      const out = {};
+      hidden.value.split(',').map((x) => x.trim()).filter(Boolean).forEach((part) => {
+        const bits = part.split(':');
+        if (bits.length !== 2) return;
+        const row = Number(bits[0]);
+        const bucket = Number(bits[1]);
+        if (Number.isInteger(row) && Number.isInteger(bucket) && bucket > 0) out[row] = bucket;
+      });
+      return out;
+    }
+
+    function _writeBottomAssignments(assignments) {
+      const hidden = document.getElementById('bottom_assignments');
+      if (!hidden) return;
+      hidden.value = Object.keys(assignments)
+        .map((key) => [Number(key), Number(assignments[key])])
+        .filter((pair) => Number.isInteger(pair[0]) && Number.isInteger(pair[1]) && pair[1] > 0)
+        .sort((a, b) => a[0] - b[0])
+        .map((pair) => `${pair[0]}:${pair[1]}`)
+        .join(',');
+    }
+
+    function setBottomBucket(excelRow, bucketValue) {
+      const assignments = _readBottomAssignments();
+      const bucket = Number(bucketValue || 0);
+      if (bucket > 0) assignments[excelRow] = bucket;
+      else delete assignments[excelRow];
+      _writeBottomAssignments(assignments);
+      const form = document.getElementById('fill-form');
+      if (form) form.requestSubmit();
+    }
+
+    function _readWeekdays(baseGroupNo) {
+      const hidden = document.querySelector('.week-hidden[data-base-group="' + baseGroupNo + '"]');
+      if (!hidden || !hidden.value.trim()) return '';
+      return hidden.value.trim();
+    }
+
+    function _writeWeekdays(baseGroupNo, text) {
+      document.querySelectorAll('.week-hidden[data-base-group="' + baseGroupNo + '"]').forEach((hidden) => {
+        hidden.value = text;
+      });
+    }
+
+    function toggleWeekday(baseGroupNo, digit) {
+      const current = _readWeekdays(baseGroupNo);
+      let next = current.includes(digit)
+        ? current.split('').filter((x) => x !== digit).join('')
+        : (current + digit);
+      next = '1234567'.split('').filter((x) => next.includes(x)).join('');
+      _writeWeekdays(baseGroupNo, next);
+      const form = document.getElementById('fill-form');
+      if (form) form.requestSubmit();
+    }
+
+    function _readTokens(groupNo) {
+      const hidden = document.getElementById('station_tokens_group_' + groupNo);
+      if (!hidden || !hidden.value.trim()) return [];
+      return hidden.value.split(',').map((x) => x.trim()).filter(Boolean);
+    }
+
+    function _writeTokens(groupNo, tokens) {
+      const hidden = document.getElementById('station_tokens_group_' + groupNo);
+      if (!hidden) return;
+      hidden.value = tokens.join(',');
+    }
+
+    function _refreshCurrent(groupNo) {
+      const selectedNames = [];
+      document.querySelectorAll('.station-token[data-group="' + groupNo + '"].selected').forEach((btn) => {
+        const n = btn.dataset.station;
+        if (n && !selectedNames.includes(n)) selectedNames.push(n);
+      });
+      const current = document.getElementById('current_' + groupNo);
+      if (current) current.textContent = '当前选择：' + (selectedNames.length ? selectedNames.join('、') : '未选择');
+    }
+
+    function _tokenSet(groupNo) {
+      return new Set(_readTokens(groupNo));
+    }
+
+    function _parseTimeToMinutes(text) {
+      const t = (text || '').trim();
+      if (!t) return null;
+      if (t.includes(':')) {
+        const p = t.split(':');
+        if (p.length === 2 && /^\d+$/.test(p[0]) && /^\d+$/.test(p[1])) {
+          const hh = Number(p[0]), mm = Number(p[1]);
+          if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) return hh * 60 + mm;
+        }
+        return null;
+      }
+      const digits = t.replace(/\D/g, '');
+      const d = digits.length === 3 ? ('0' + digits) : digits;
+      if (d.length >= 4) {
+        const hh = Number(d.slice(0,2)), mm = Number(d.slice(2,4));
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) return hh * 60 + mm;
+      }
+      return null;
+    }
+
+    function _parseDurationInputToMinutes(text) {
+      const t = (text || '').trim();
+      if (!t) return null;
+      if (t.includes(':')) {
+        const p = t.split(':');
+        if (p.length === 2 && /^\d+$/.test(p[0]) && /^\d+$/.test(p[1])) {
+          return Number(p[0]) * 60 + Number(p[1]);
+        }
+        return null;
+      }
+      if (/^\d+(\.\d+)?$/.test(t)) {
+        return Math.round(Number(t) * 60);
+      }
+      return null;
+    }
+
+    function _minutesToTime(mins) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      const hh = Math.floor(m / 60);
+      const mm = m % 60;
+      return `${hh}:${String(mm).padStart(2,'0')}`;
+    }
+
+    function _minutesToSignedText(mins) {
+      const sign = mins < 0 ? '-' : '';
+      const abs = Math.abs(mins);
+      const hh = Math.floor(abs / 60);
+      const mm = abs % 60;
+      return `${sign}${hh}:${String(mm).padStart(2,'0')}`;
+    }
+
+    function _readConfig(groupNo) {
+      const read = (id) => {
+        const el = document.getElementById(id + '_group_' + groupNo);
+        return el ? String(el.value || '').trim() : '';
+      };
+      return {
+        aircraft_type: read('aircraft_type'),
+        extra_people: read('extra_people') || '0'
+      };
+    }
+
+    function _allowedDutyMinutes(config) {
+      const extra = Math.max(0, Number(config.extra_people || 0));
+      if (CURRENT_DEPARTMENT === '客舱服务部') {
+        const type = config.aircraft_type;
+        if (!['A319', 'A320', 'A321'].includes(type)) return '未选机型';
+        let allowed = 14 * 60 + extra * 120;
+        if (type === 'A321') allowed = Math.min(20 * 60, allowed);
+        return allowed;
+      }
+      if (CURRENT_DEPARTMENT === '保卫部') {
+        return 14 * 60 + extra * 120;
+      }
+      return null;
+    }
+
+    function _allowedFlightMinutes(seg) {
+      if (CURRENT_DEPARTMENT !== '飞行部') return null;
+      const signinMins = _segmentSigninMinutes(seg);
+      if (typeof signinMins === 'string') return signinMins;
+      const minuteOfDay = ((signinMins % 1440) + 1440) % 1440;
+      if (minuteOfDay <= 299) return 8 * 60;
+      if (minuteOfDay <= 1199) return 9 * 60;
+      return 8 * 60;
+    }
+
+    function _allowedDutyMinutesForSegment(seg, config) {
+      if (CURRENT_DEPARTMENT !== '飞行部') return _allowedDutyMinutes(config);
+      const signinMins = _segmentSigninMinutes(seg);
+      if (typeof signinMins === 'string') return signinMins;
+      const minuteOfDay = ((signinMins % 1440) + 1440) % 1440;
+      if (minuteOfDay <= 299) {
+        return 12 * 60;
+      }
+      if (minuteOfDay <= 719) {
+        return 14 * 60;
+      }
+      return 13 * 60;
+    }
+
+    function _segmentSigninMinutes(seg) {
+      const rule = SIGNIN_RULES[CURRENT_DEPARTMENT];
+      if (!rule) return '待定';
+      const startStation = (seg.startStation || '').trim();
+      const travel = TRAVEL_MINUTES[startStation];
+      const depMins = _parseTimeToMinutes(seg.startDep || '');
+      if (travel === undefined) return '未配置车程';
+      if (depMins === null) return '未识别计划时间';
+      return depMins - (rule.base + travel + rule.prep);
+    }
+
+    function _ringSegments(groupNo) {
+      const metaEl = document.getElementById('group_rows_' + groupNo);
+      if (!metaEl) return [];
+      let rows = [];
+      try { rows = JSON.parse(metaEl.textContent || '[]'); } catch (e) { rows = []; }
+      const selected = _tokenSet(groupNo);
+      const segments = [];
+      let current = [];
+      let startStation = '';
+      let startDep = '';
+      let endArr = '';
+      let totalFlightMinutes = 0;
+      let legCount = 0;
+      for (const row of rows) {
+        const points = Array.isArray(row.points) ? row.points.filter(Boolean) : [];
+        if (!points.length) continue;
+        const legDepMins = _parseTimeToMinutes(row.dep_time || '');
+        const legEndMins = _parseTimeToMinutes(row.end_time || '');
+        let legMinutes = 0;
+        if (legDepMins !== null && legEndMins !== null) {
+          legMinutes = legEndMins - legDepMins;
+          if (legMinutes < 0) legMinutes += 24 * 60;
+        }
+        const tokenL = `R${row.excel_row}CL`;
+        if (selected.has(tokenL) && current.length) {
+          if (current.length >= 2) segments.push({ line: current.join('-'), swapStation: startStation, startStation, startDep, endArr, flightMinutes: totalFlightMinutes, legCount });
+          current = [points[0]];
+          startStation = row.dep_station || points[0];
+          startDep = row.dep_time || '';
+          endArr = row.end_time || '';
+          totalFlightMinutes = 0;
+          legCount = 0;
+        }
+        if (!current.length) {
+          current = [points[0]];
+          startStation = row.dep_station || points[0];
+          startDep = row.dep_time || '';
+          endArr = row.end_time || '';
+        } else if (current[current.length - 1] !== points[0]) {
+          current.push(points[0]);
+        }
+        for (const p of points.slice(1)) {
+          if (current[current.length - 1] !== p) current.push(p);
+        }
+        if (row.end_time) endArr = row.end_time;
+        totalFlightMinutes += legMinutes;
+        legCount += 1;
+        const tokenO = `R${row.excel_row}CO`;
+        const tokenR = `R${row.excel_row}CR`;
+        if (selected.has(tokenO) || selected.has(tokenR)) {
+          if (current.length >= 2) segments.push({ line: current.join('-'), swapStation: startStation, startStation, startDep, endArr, flightMinutes: totalFlightMinutes, legCount });
+          current = [];
+          startStation = '';
+          startDep = '';
+          endArr = '';
+          totalFlightMinutes = 0;
+          legCount = 0;
+        }
+      }
+      if (current.length >= 2) segments.push({ line: current.join('-'), swapStation: startStation, startStation, startDep, endArr, flightMinutes: totalFlightMinutes, legCount });
+      return segments;
+    }
+
+    function _ringLines(groupNo) {
+      return _ringSegments(groupNo).map((s) => s.line);
+    }
+
+    function _signinText(groupNo) {
+      const segments = _ringSegments(groupNo);
+      const rule = SIGNIN_RULES[CURRENT_DEPARTMENT];
+      const items = [];
+      for (const seg of segments) {
+        if (!seg.line) continue;
+        const startStation = (seg.startStation || '').trim();
+        const travel = TRAVEL_MINUTES[startStation];
+        if (travel === undefined) {
+          items.push(`未配置车程（${seg.line}）`);
+          continue;
+        }
+        const mins = _parseTimeToMinutes(seg.startDep || '');
+        if (mins === null) {
+          items.push(`未识别计划时间（${seg.line}）`);
+          continue;
+        }
+        const offset = rule.base + travel + rule.prep;
+        items.push(`${_minutesToTime(mins - offset)}（${seg.line}）`);
+      }
+      return items.length ? items.join('；') : '';
+    }
+
+    function _dutyMarginText(groupNo) {
+      const segments = _ringSegments(groupNo);
+      const config = _readConfig(groupNo);
+      const items = [];
+      for (const seg of segments) {
+        if (!seg.line) continue;
+        const signinMins = _segmentSigninMinutes(seg);
+        if (typeof signinMins === 'string') {
+          items.push(`${signinMins}（${seg.line}）`);
+          continue;
+        }
+        const arrMins = _parseTimeToMinutes(seg.endArr || '');
+        if (arrMins === null) {
+          items.push(`未识别计划时间（${seg.line}）`);
+          continue;
+        }
+        const allowed = _allowedDutyMinutesForSegment(seg, config);
+        if (typeof allowed === 'string') {
+          items.push(`${allowed}（${seg.line}）`);
+          continue;
+        }
+        if (allowed === null) {
+          items.push(`待定（${seg.line}）`);
+          continue;
+        }
+        let actualDuty = arrMins - signinMins;
+        if (actualDuty < 0) actualDuty += 24 * 60;
+        const margin = allowed - actualDuty;
+        items.push(`${_minutesToSignedText(margin)}（${seg.line}）`);
+      }
+      return items.length ? items.join('；') : '';
+    }
+
+    function _summaryRows(groupNo) {
+      const segments = _ringSegments(groupNo);
+      const config = _readConfig(groupNo);
+      const rows = [];
+      segments.forEach((seg, idx) => {
+        if (!seg.line) return;
+        const signin = (() => {
+          const signinMins = _segmentSigninMinutes(seg);
+          return typeof signinMins === 'string' ? signinMins : _minutesToTime(signinMins);
+        })();
+        const flightMargin = (() => {
+          if (CURRENT_DEPARTMENT !== '飞行部') return '';
+          const allowed = _allowedFlightMinutes(seg);
+          if (typeof allowed === 'string') return allowed;
+          if (allowed === null) return '未生成';
+          return _minutesToSignedText(allowed - Number(seg.flightMinutes || 0));
+        })();
+        const duty = (() => {
+          const allowed = _allowedDutyMinutesForSegment(seg, config);
+          if (typeof allowed === 'string') return allowed;
+          if (allowed === null) return '待定';
+          const signinMins = _segmentSigninMinutes(seg);
+          const arrMins = _parseTimeToMinutes(seg.endArr || '');
+          if (typeof signinMins === 'string') return signinMins;
+          if (arrMins === null) return '未识别计划时间';
+          let actualDuty = arrMins - signinMins;
+          if (actualDuty < 0) actualDuty += 24 * 60;
+          return _minutesToSignedText(allowed - actualDuty);
+        })();
+        rows.push({ index: idx + 1, swapStation: seg.swapStation || '未识别', line: seg.line, signin, flightMargin, duty });
+      });
+      return rows;
+    }
+
+    function _summaryText(groupNo, selectedNames) {
+      const rows = _summaryRows(groupNo);
+      if (!rows.length) return '未选择换组点，暂未形成机组拆分结果。';
+      const config = _readConfig(groupNo);
+      const parts = [`已形成 ${rows.length} 套组`];
+      if (selectedNames.length) parts.push(`换组地点：${selectedNames.join('、')}`);
+      if (CURRENT_DEPARTMENT === '客舱服务部' && config.aircraft_type) parts.push(`机型：${config.aircraft_type}`);
+      const extra = Number(config.extra_people || 0);
+      if (extra > 0) parts.push(`额外人数：${extra}`);
+      return parts.join('；') + '。';
+    }
+
+    function _summaryTableHtml(groupNo) {
+      const rows = _summaryRows(groupNo);
+      if (!rows.length) return '<div>未生成统计结果。</div>';
+      const head = `
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>套组</th>
+              <th>换组地点</th>
+              <th>组环连线</th>
+              <th>签到时间</th>
+              ${CURRENT_DEPARTMENT === '飞行部' ? '<th>飞行时间余度</th>' : ''}
+              <th>值勤期余度</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      const body = rows.map((row) => `
+        <tr>
+          <td>${row.index}</td>
+          <td>${row.swapStation}</td>
+          <td>${row.line}</td>
+          <td>${row.signin}</td>
+          ${CURRENT_DEPARTMENT === '飞行部' ? `<td>${row.flightMargin}</td>` : ''}
+          <td>${row.duty}</td>
+        </tr>
+      `).join('');
+      return head + body + '</tbody></table>';
+    }
+
+    function refreshComputed(groupNo) {
+      _refreshRing(groupNo);
+    }
+
+    function _refreshRing(groupNo) {
+      const lines = _ringLines(groupNo);
+      const selectedNames = [];
+      document.querySelectorAll('.station-token[data-group="' + groupNo + '"].selected').forEach((btn) => {
+        const n = btn.dataset.station;
+        if (n && !selectedNames.includes(n)) selectedNames.push(n);
+      });
+      const elSummaryText = document.getElementById('summary_text_' + groupNo);
+      const elSummaryTable = document.getElementById('summary_table_' + groupNo);
+      if (!elSummaryText || !elSummaryTable) return;
+      if (!selectedNames.length) {
+        elSummaryText.textContent = '未选择换组点，暂未形成机组拆分结果。';
+        elSummaryTable.innerHTML = '<div>未生成统计结果。</div>';
+        return;
+      }
+      elSummaryText.textContent = _summaryText(groupNo, selectedNames);
+      elSummaryTable.innerHTML = _summaryTableHtml(groupNo);
+    }
+
+    function toggleAirport(groupNo, station, token) {
+      const tokens = _readTokens(groupNo);
+      const idx = tokens.indexOf(token);
+      if (idx >= 0) {
+        tokens.splice(idx, 1);
+      } else {
+        tokens.push(token);
+      }
+      _writeTokens(groupNo, tokens);
+      document.querySelectorAll('.station-token[data-group="' + groupNo + '"]').forEach((btn) => {
+        btn.classList.toggle('selected', tokens.includes(btn.dataset.token));
+      });
+      _refreshCurrent(groupNo);
+      _refreshRing(groupNo);
+    }
+
+    function clearAirport(groupNo) {
+      _writeTokens(groupNo, []);
+      document.querySelectorAll('.station-token[data-group="' + groupNo + '"]').forEach((btn) => {
+        btn.classList.remove('selected');
+      });
+      _refreshCurrent(groupNo);
+      _refreshRing(groupNo);
+    }
+  </script>
+</body>
+</html>

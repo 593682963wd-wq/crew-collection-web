@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>空勤组环统计</title>
+  <style>
+    :root {
+      --ink:#11263a;
+      --muted:#607286;
+      --card:#ffffff;
+      --line:#d8e3ed;
+      --bg:linear-gradient(145deg,#eef4f8,#f7fafc 48%,#eef6f0);
+      --head:#d9e7f4;
+      --accent:#165dff;
+      --accent-2:#0f766e;
+      --ok:#15803d;
+      --warn:#b45309;
+      --warn-bg:#fff7ed;
+      --ok-bg:#ecfdf3;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      min-height:100vh;
+    }
+    .wrap { max-width:980px; margin:28px auto 40px; padding:0 16px; }
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    h1 { margin:0; font-size:34px; }
+    .sub { margin:8px 0 0; color:var(--muted); font-size:15px; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 14px 28px rgba(16,38,58,.06);
+      margin-bottom:14px;
+    }
+    .status {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:700;
+    }
+    .status.ok { color:var(--ok); background:var(--ok-bg); }
+    .status.warn { color:var(--warn); background:var(--warn-bg); }
+    .notice {
+      border:1px solid #fed7aa;
+      background:#fff7ed;
+      color:#9a3412;
+      border-radius:12px;
+      padding:10px 12px;
+      margin-bottom:12px;
+    }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn, button {
+      border:0;
+      border-radius:12px;
+      padding:10px 14px;
+      font-size:14px;
+      font-weight:700;
+      text-decoration:none;
+      cursor:pointer;
+      color:#fff;
+      background:linear-gradient(90deg,var(--accent),#2b7fff);
+      display:inline-block;
+    }
+    .btn.secondary { background:linear-gradient(90deg,#245b8f,#356ea6); }
+    .btn.green { background:linear-gradient(90deg,var(--accent-2),#169b8f); }
+    .metrics {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:14px;
+    }
+    .metric {
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:#f8fbfe;
+    }
+    .metric .label { font-size:13px; color:var(--muted); }
+    .metric .value { margin-top:8px; font-size:24px; font-weight:800; }
+    form .row {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    label { display:block; margin-bottom:6px; font-weight:700; }
+    input[type="text"], input[type="file"] {
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      background:#fff;
+    }
+    .hint { margin-top:6px; color:var(--muted); font-size:13px; }
+    .link-table {
+      width:100%;
+      border-collapse:collapse;
+      margin-top:12px;
+      table-layout:fixed;
+    }
+    .link-table th,
+    .link-table td {
+      border-bottom:1px solid var(--line);
+      padding:12px 8px;
+      text-align:left;
+      vertical-align:middle;
+    }
+    .link-table th { background:var(--head); font-size:15px; }
+    .link-table td:first-child,
+    .link-table th:first-child { width:110px; font-weight:700; }
+    .link-table td:last-child,
+    .link-table th:last-child { width:92px; text-align:right; }
+    .mono {
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:12px;
+      white-space:nowrap;
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:8px 10px;
+      background:#f8fbff;
+    }
+    @media (max-width:800px) {
+      .topbar { flex-direction:column; }
+      .metrics { grid-template-columns:1fr; }
+      form .row { grid-template-columns:1fr; }
+      .link-table, .link-table tbody, .link-table tr, .link-table td, .link-table th { display:block; width:100%; }
+      .link-table thead { display:none; }
+      .link-table tr { border-bottom:1px solid var(--line); padding:8px 0; }
+      .link-table td { border:0; padding:6px 0; text-align:left !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>空勤组环统计</h1>
+        <p class="sub">精简主页，直接复制部门链接发给对应部门填写，后台实时汇总。</p>
+      </div>
+      <div class="actions">
+        {% if summary %}
+        <a class="btn secondary" href="/admin?plan={{ summary.plan_name }}">查看汇总</a>
+        <a class="btn green" href="/export.xlsx?plan={{ summary.plan_name }}">导出总汇总</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;">导入或更新计划</h3>
+      <form method="post" action="/load-plan" enctype="multipart/form-data">
+        <div class="row">
+          <div>
+            <label for="source_path">Excel路径</label>
+            <input id="source_path" name="source_path" type="text" value="{{ default_plan_path }}">
+            <div class="hint">默认读取本机 S26 文件，也可以直接上传新版本。</div>
+          </div>
+          <div>
+            <label for="plan_file">上传Excel</label>
+            <input id="plan_file" name="plan_file" type="file" accept=".xlsx,.xlsm">
+            <div class="hint">上传后优先使用上传文件。</div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="plan_name">计划名称</label>
+            <input id="plan_name" name="plan_name" type="text" placeholder="例如：S26">
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit">导入计划</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if summary %}
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0;">当前计划：{{ summary.plan_name }}</h3>
+          <div class="hint" style="margin-top:8px;">{{ share_tip }}</div>
+        </div>
+        <div class="status {{ 'ok' if current_base_is_public else 'warn' }}">
+          {{ '当前已是公网地址' if current_base_is_public else '当前还是本地地址' }}
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">飞机连线组</div>
+          <div class="value">{{ summary.group_count }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">总航段</div>
+          <div class="value">{{ summary.flight_count }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">当前访问地址</div>
+          <div class="value" style="font-size:14px; line-height:1.4;">{{ current_base_url }}</div>
+        </div>
+      </div>
+
+      <table class="link-table">
+        <thead>
+          <tr>
+            <th>部门</th>
+            <th>填报链接</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in departments %}
+          <tr>
+            <td>{{ dept }}</td>
+            <td><div class="mono" id="fill-{{ loop.index }}">{{ fill_links[dept] }}</div></td>
+            <td><button class="btn green" type="button" onclick="copyLink('fill-{{ loop.index }}')">复制</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function copyLink(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText.trim()).then(() => alert("已复制链接"));
+    }
+  </script>
+</body>
+</html>
