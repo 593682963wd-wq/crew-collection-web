@@ -1,206 +1,99 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ department }}填报 - {{ plan_name }}</title>
-  <style>
-    :root {
-      --ink: #132231;
-      --muted: #607285;
-      --line: #d7e2eb;
-      --card: #ffffff;
-      --bg: linear-gradient(150deg, #eef3f8, #f7fbff);
-      --ok: #15803d;
-      --dept-color: {{ dept_colors[department] }};
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: "PingFang SC", "SF Pro Text", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); }
-    .wrap { max-width: 1220px; margin: 20px auto 36px; padding: 0 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-    h1 { margin: 0; font-size: 34px; }
-    .sub { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 20px rgba(23, 44, 70, .06); margin-bottom: 12px; }
-    .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: var(--ok); font-weight: 600; }
-    .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab { text-decoration: none; border-radius: 9px; border: 1px solid var(--line); padding: 9px 12px; color: #18455f; background: #fff; font-weight: 650; font-size: 16px; }
-    .tab.active { color: #fff; border-color: var(--dept-color); background: var(--dept-color); }
-    .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); background: #fafcff; font-size: 16px; }
-    .toolbar-copy { color: var(--muted); font-size: 15px; }
-    input[type="text"] { border: 1px solid var(--line); border-radius: 8px; padding: 9px; font-size: 16px; min-width: 180px; }
-    button, .btn { border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; font-size: 16px; }
-    button { background: var(--dept-color); }
-    .btn.gray { background: linear-gradient(90deg, #4b5563, #6b7280); }
-    .group { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .group:last-child { border-bottom: 0; }
-    .group-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
-    .routes { margin: 8px 0; background: #f8fbff; border: 1px solid var(--line); border-radius: 10px; padding: 0; overflow: auto; }
-    table.s26 { border-collapse: collapse; width: max-content; min-width: 100%; table-layout: auto; font-size: 16px; }
-    table.s26 th, table.s26 td { border-bottom: 1px solid #dde8f1; border-right: 1px solid #e8eff5; padding: 5px 8px; white-space: nowrap; text-align: center; vertical-align: middle; overflow: visible; text-overflow: clip; }
-    table.s26 th { position: sticky; top: 0; background: #eef5fb; z-index: 1; color: #1a4d70; }
-    table.s26 th.bottom-col, table.s26 td.bottom-col { width: 56px; min-width: 56px; padding: 5px 4px; }
-    table.s26 th.focus-col { background: #d9ebfb; color: #0f3f63; font-weight: 800; }
-    table.s26 td.focus-col { background: #f5faff; }
-    table.s26 th.shrink-col, table.s26 td.shrink-col { min-width: 56px; }
-    table.s26 th.route-col, table.s26 td.route-col { min-width: 220px; }
-    table.s26 th.week-col, table.s26 td.week-col {
-      min-width: 176px;
-      width: 176px;
-      max-width: 176px;
-      padding-left: 4px;
-      padding-right: 4px;
-      white-space: nowrap;
-      overflow: visible;
-      text-overflow: clip;
-    }
-    table.s26 th.focus-col, table.s26 td.focus-col { min-width: 96px; }
-    table.s26 th.flight-col, table.s26 td.flight-col {
-      min-width: 96px;
-      white-space: nowrap;
-      line-height: 1.1;
-      font-size: 16px;
-    }
-    table.s26 th.route-col, table.s26 td.route-col {
-      white-space: nowrap;
-      line-height: 1.1;
-    }
-    .station-token {
-      border: 1px solid #c6d5e3;
-      border-radius: 999px;
-      padding: 7px 12px;
-      background: #fff;
-      cursor: pointer;
-      font-weight: 650;
-      color: #174868;
-      line-height: 1;
-    }
-    .station-token.selected {
-      border-color: var(--dept-color);
-      background: color-mix(in srgb, var(--dept-color) 12%, white);
-      color: var(--dept-color);
-    }
-    .week-token {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 24px;
-      margin: 2px;
-      border: 1px solid #c6d5e3;
-      border-radius: 999px;
-      background: #fff;
-      color: #174868;
-      font-weight: 700;
-      cursor: pointer;
-      line-height: 1;
-      padding: 0 4px;
-    }
-    .week-token.selected {
-      border-color: var(--dept-color);
-      background: color-mix(in srgb, var(--dept-color) 14%, white);
-      color: var(--dept-color);
-    }
-    .week-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: nowrap;
-      gap: 2px;
-      min-width: 164px;
-      white-space: nowrap;
-    }
-    .bottom-check {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--dept-color);
-      cursor: pointer;
-    }
-    .bottom-select {
-      width: 62px;
-      border: 1px solid #c6d5e3;
-      border-radius: 8px;
-      padding: 4px 6px;
-      font-size: 14px;
-      color: #174868;
-      background: #fff;
-    }
-    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .config-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(140px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-      padding: 10px;
-      border: 1px solid #d9e6f2;
-      border-radius: 10px;
-      background: #f9fcff;
-    }
-    .config-grid label {
-      display: block;
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .config-grid select,
-    .config-grid input[type="text"],
-    .config-grid input[type="number"] {
-      width: 100%;
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 15px;
-      background: #fff;
-    }
-    .hint { color: var(--muted); font-size: 15px; }
-    .current { margin-top: 6px; font-size: 17px; color: #0f4e7a; text-align: center; }
-    .ring-result {
-      margin-top: 6px;
-      padding: 8px 10px;
-      border: 1px solid #c9ddef;
-      background: #f2f8ff;
-      border-radius: 8px;
-      color: #0e3f65;
-      font-size: 17px;
-    }
-    .summary-text {
-      margin-bottom: 8px;
-      font-size: 16px;
-      color: #18455f;
-    }
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-      border: 1px solid #d7e2eb;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .summary-table th,
-    .summary-table td {
-      border-bottom: 1px solid #e3edf5;
-      padding: 8px 10px;
-      font-size: 15px;
-      text-align: center;
-      vertical-align: middle;
-    }
-    .summary-table th {
-      background: #eaf3fb;
-      color: #13496e;
-      font-weight: 700;
-    }
-    .summary-table td:nth-child(3) {
-      text-align: left;
-    }
-    @media (max-width: 900px) {
-      .topbar { flex-direction: column; align-items: flex-start; }
-      .toolbar { flex-direction: column; align-items: flex-start; }
-      .input-row { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
+{# 空勤组环 · 部门填报 — 已迁移到统一骨架 _base.html
+   说明：本页交互极重（S26 大表 / 机场token / 班期token / 套组拆分实时计算），
+   局部样式整体保留在 block head，仅把 :root 颜色别名指向统一 --wd-* token，
+   并保留按部门着色的 --dept-color，零功能回归。 #}
+{% extends "_base.html" %}
+{% block page_title %}{{ department }}填报 - {{ plan_name }}{% endblock %}
+{% block shell_title %}空勤组环 · 填报{% endblock %}
+{% block container_class %}wd-container wd-container--wide{% endblock %}
+
+{% block head %}
+<style>
+  /* 颜色别名→统一 token；--dept-color 按部门注入，驱动 token/选中态/复选框 */
+  :root {
+    --ink: var(--wd-text);
+    --muted: var(--wd-text-2);
+    --line: var(--wd-border-hi);
+    --card: var(--wd-card-bg);
+    --panel: var(--wd-bg-2);
+    --surface: var(--wd-surface);
+    --bg: var(--wd-bg);
+    --ok: #4ade80;
+    --accent: var(--wd-blue-h);
+    --dept-color: {{ dept_colors[department] }};
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .topbar h1 { margin: 0; font-size: 30px; color: var(--ink); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--wd-r-lg); box-shadow: var(--wd-shadow-md); margin-bottom: 12px; }
+  .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--wd-r-md); border: 1px solid rgba(74, 222, 128, .35); background: rgba(34, 197, 94, .12); color: var(--ok); font-weight: 600; }
+  .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { text-decoration: none; border-radius: 9px; border: 1px solid var(--line); padding: 9px 12px; color: #d4d4d8; background: var(--surface); font-weight: 650; font-size: 16px; }
+  .tab.active { color: #fff; border-color: var(--dept-color); background: var(--dept-color); }
+  .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 16px; }
+  .toolbar-copy { color: var(--muted); font-size: 15px; }
+  input[type="text"] { border: 1px solid var(--line); border-radius: 8px; padding: 9px; font-size: 16px; min-width: 180px; background: var(--surface); color: var(--ink); }
+  button, .btn { border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; font-size: 16px; }
+  button { background: var(--dept-color); }
+  .btn.gray { background: linear-gradient(90deg, #52525b, #71717a); }
+  .group { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .group:last-child { border-bottom: 0; }
+  .group-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .routes { margin: 8px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0; overflow: auto; }
+  table.s26 { border-collapse: collapse; width: max-content; min-width: 100%; table-layout: auto; font-size: 16px; background: var(--panel); }
+  table.s26 th, table.s26 td { border-bottom: 1px solid #2f2f37; border-right: 1px solid #2a2a32; padding: 5px 8px; white-space: nowrap; text-align: center; vertical-align: middle; overflow: visible; text-overflow: clip; color: var(--ink); }
+  table.s26 th { position: sticky; top: 0; background: var(--surface); z-index: 1; color: #cbd5e1; }
+  table.s26 th.bottom-col, table.s26 td.bottom-col { width: 56px; min-width: 56px; padding: 5px 4px; }
+  table.s26 th.focus-col { background: #2b3a4f; color: #bfdbfe; font-weight: 800; }
+  table.s26 td.focus-col { background: #232a36; }
+  table.s26 th.shrink-col, table.s26 td.shrink-col { min-width: 56px; }
+  table.s26 th.route-col, table.s26 td.route-col { min-width: 220px; }
+  table.s26 th.week-col, table.s26 td.week-col {
+    min-width: 176px; width: 176px; max-width: 176px;
+    padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: visible; text-overflow: clip;
+  }
+  table.s26 th.focus-col, table.s26 td.focus-col { min-width: 96px; }
+  table.s26 th.flight-col, table.s26 td.flight-col { min-width: 96px; white-space: nowrap; line-height: 1.1; font-size: 16px; }
+  table.s26 th.route-col, table.s26 td.route-col { white-space: nowrap; line-height: 1.1; }
+  .station-token {
+    border: 1px solid #45454e; border-radius: 999px; padding: 7px 12px; background: var(--surface);
+    cursor: pointer; font-weight: 650; color: #e4e4e7; line-height: 1;
+  }
+  .station-token.selected { border-color: var(--dept-color); background: color-mix(in srgb, var(--dept-color) 30%, #18181b); color: #fff; }
+  .week-token {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 24px; margin: 2px;
+    border: 1px solid #45454e; border-radius: 999px; background: var(--surface); color: #e4e4e7;
+    font-weight: 700; cursor: pointer; line-height: 1; padding: 0 4px;
+  }
+  .week-token.selected { border-color: var(--dept-color); background: color-mix(in srgb, var(--dept-color) 32%, #18181b); color: #fff; }
+  .week-wrap { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 2px; min-width: 164px; white-space: nowrap; }
+  .bottom-check { width: 18px; height: 18px; accent-color: var(--dept-color); cursor: pointer; }
+  .bottom-select { width: 62px; border: 1px solid #45454e; border-radius: 8px; padding: 4px 6px; font-size: 14px; color: #e4e4e7; background: var(--surface); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .config-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 10px; margin-top: 10px;
+    padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  }
+  .config-grid label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .config-grid select, .config-grid input[type="text"], .config-grid input[type="number"] {
+    width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 15px; background: var(--surface); color: var(--ink);
+  }
+  .hint { color: var(--muted); font-size: 15px; }
+  .current { margin-top: 6px; font-size: 17px; color: var(--accent); text-align: center; }
+  .ring-result { margin-top: 6px; padding: 8px 10px; border: 1px solid rgba(96, 165, 250, .35); background: rgba(59, 130, 246, .12); border-radius: 8px; color: #bfdbfe; font-size: 17px; }
+  .summary-text { margin-bottom: 8px; font-size: 16px; color: #cbd5e1; }
+  .summary-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .summary-table th, .summary-table td { border-bottom: 1px solid #2f2f37; padding: 8px 10px; font-size: 15px; text-align: center; vertical-align: middle; color: var(--ink); }
+  .summary-table th { background: var(--surface); color: #cbd5e1; font-weight: 700; }
+  .summary-table td:nth-child(3) { text-align: left; }
+  @media (max-width: 900px) {
+    .topbar { flex-direction: column; align-items: flex-start; }
+    .toolbar { flex-direction: column; align-items: flex-start; }
+    .input-row { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
     <div class="topbar">
       <div>
         <h1>{{ department }}空勤组环填报</h1>
@@ -464,8 +357,9 @@
         {% endfor %}
       </div>
     </form>
-  </div>
+{% endblock %}
 
+{% block scripts %}
   <script>
     const CURRENT_DEPARTMENT = {{ department|tojson }};
     const TRAVEL_MINUTES = {
@@ -934,5 +828,5 @@
       _refreshRing(groupNo);
     }
   </script>
-</body>
-</html>
+  <script src="/static/gesture_pilot.js" defer></script>
+{% endblock %}

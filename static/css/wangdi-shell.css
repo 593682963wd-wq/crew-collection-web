@@ -1,0 +1,119 @@
+/*
+ * 王迪工具台 · 全局外壳样式 (v1.0)
+ * 用途：在所有子工具页面顶部注入统一的返回导航栏，
+ *      不入侵各工具页面内部的卡片/表单样式。
+ * 设计参考：Linear / Vercel — 深色高对比、紧凑信息密度。
+ *
+ * 使用方法：
+ *   <head>
+ *     <link rel="stylesheet" href="/static/css/wangdi-shell.css">
+ *   </head>
+ *   <body>
+ *     <header class="wd-shell-header">
+ *       <a class="wd-shell-back" href="http://127.0.0.1:5066/">← 返回工具台</a>
+ *       <span class="wd-shell-title">工具名称</span>
+ *       <span class="wd-shell-spacer"></span>
+ *       <span class="wd-shell-brand">王迪工具台</span>
+ *     </header>
+ *     <!-- 原页面内容 -->
+ *   </body>
+ */
+
+/* 命名空间统一前缀 wd-shell- 避免污染各工具页样式 */
+.wd-shell-header,
+.wd-shell-header * {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+}
+
+.wd-shell-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  background: rgba(20, 22, 28, 0.85);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e6e8ec;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  user-select: none;
+}
+
+.wd-shell-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e6e8ec !important;
+  text-decoration: none !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.wd-shell-back:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: #fff !important;
+  transform: translateX(-1px);
+}
+
+.wd-shell-back:active {
+  transform: translateX(-2px);
+}
+
+.wd-shell-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wd-shell-title::before {
+  content: "·";
+  margin-right: 8px;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 400;
+}
+
+.wd-shell-spacer {
+  flex: 1 1 auto;
+}
+
+.wd-shell-brand {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wd-shell-brand::before {
+  content: "⚡";
+  margin-right: 5px;
+  color: rgba(59, 130, 246, 0.8);
+}
+
+@media (max-width: 640px) {
+  .wd-shell-header { height: 44px; padding: 0 12px; gap: 10px; }
+  .wd-shell-title { font-size: 12px; }
+  .wd-shell-brand { display: none; }
+  .wd-shell-back { padding: 5px 10px; font-size: 12px; }
+}

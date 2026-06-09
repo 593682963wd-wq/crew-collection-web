@@ -19,7 +19,7 @@ from openpyxl import Workbook, load_workbook
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 
-APP_NAME = "空勤组环统计"
+APP_NAME = "空勤组环收集"
 
 
 def _resource_base_dir() -> Path:
@@ -27,7 +27,11 @@ def _resource_base_dir() -> Path:
 
 
 def _runtime_base_dir() -> Path:
-    configured = (os.environ.get("CREW_RUNTIME_DIR") or "").strip()
+    configured = (
+        os.environ.get("CREW_RUNTIME_DIR")
+        or os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+        or ""
+    ).strip()
     if configured:
         path = Path(configured).expanduser()
         path.mkdir(parents=True, exist_ok=True)
@@ -1211,6 +1215,18 @@ def _current_base_url() -> str:
     return _normalize_base_url(request.url_root)
 
 
+def _request_base_url() -> str:
+    return _normalize_base_url(request.url_root)
+
+
+def _lan_base_url() -> str:
+    ip = _local_ip()
+    if not ip:
+        return ""
+    port = int(os.environ.get("PORT", "5051"))
+    return f"http://{ip}:{port}"
+
+
 def _is_public_host(base_url: str) -> bool:
     text = (base_url or "").lower()
     if not text:
@@ -1673,13 +1689,18 @@ def _summary_text_for_group(
 def home():
     notice = (request.args.get("notice") or "").strip()
     current_base_url = _current_base_url()
+    request_base_url = _request_base_url()
+    lan_base_url = _lan_base_url()
+    share_home_url = ""
     with _connect() as conn:
         active_plan = _active_plan(conn)
         plans = _list_plans(conn)
         summary = None
         fill_links: dict[str, str] = {}
+        department_entries: list[dict[str, Any]] = []
         completion = {}
         share_tip = None
+        saved_public_base_url = _normalize_base_url(_meta_get(conn, "public_base_url") or "")
         if active_plan:
             row = conn.execute(
                 """
@@ -1703,10 +1724,30 @@ def home():
                 dept: f"{current_base_url}{_fill_path(active_plan, dept, external=False)}"
                 for dept in DEPARTMENTS
             }
-            if _is_public_host(current_base_url):
-                share_tip = f"当前页面已是公网地址，可直接把下面部门链接发给对应部门。"
+            for dept in DEPARTMENTS:
+                dept_completion = completion.get(dept, {})
+                department_entries.append(
+                    {
+                        "name": dept,
+                        "path": _fill_path(active_plan, dept, external=False),
+                        "url": fill_links[dept],
+                        "done": int(dept_completion.get("done", 0) or 0),
+                        "total": int(dept_completion.get("total", 0) or 0),
+                        "color": DEPT_COLORS.get(dept, "#3b82f6"),
+                    }
+                )
+            if _is_public_host(request_base_url):
+                share_home_url = request_base_url
+                share_tip = "当前页面已是公网地址，把这个首页发给同事即可，下面三个部门按钮可直接进入填写。"
+            elif _is_public_host(current_base_url):
+                share_home_url = current_base_url
+                share_tip = "已配置公网基地址，把这个首页发给同事即可，下面三个部门按钮可直接进入填写。"
+            elif lan_base_url:
+                share_home_url = lan_base_url
+                share_tip = f"不要发 127.0.0.1。同一内网同事请打开 {lan_base_url}，再点对应部门填写。"
             else:
-                share_tip = "当前还是本地地址。要让任何网络都能访问，请把系统部署到 Railway 或 Render，部署后这里会自动显示固定公网链接。"
+                share_home_url = request_base_url
+                share_tip = "当前还是本地地址。要让任何网络都能访问，请恢复 Railway/Render 公网部署。"
     return render_template(
         "crew_home.html",
         notice=notice,
@@ -1715,12 +1756,17 @@ def home():
         summary=summary,
         plans=plans,
         fill_links=fill_links,
+        department_entries=department_entries,
         completion=completion,
         departments=DEPARTMENTS,
         dept_colors=DEPT_COLORS,
         share_tip=share_tip,
         current_base_url=current_base_url,
-        current_base_is_public=_is_public_host(current_base_url),
+        request_base_url=request_base_url,
+        lan_base_url=lan_base_url,
+        share_home_url=share_home_url,
+        saved_public_base_url=saved_public_base_url,
+        current_base_is_public=_is_public_host(share_home_url),
     )
 
 

@@ -17,7 +17,14 @@
 部署平台：
 
 - Railway
+- Render（备用）
 
-部署前一定要在 Railway 里加环境变量：
+Railway 部署前一定要挂 Volume，并确保数据目录是：
 
 CREW_RUNTIME_DIR=/data
+
+Render 备用部署可以直接使用 render.yaml，数据目录是：
+
+CREW_RUNTIME_DIR=/var/data/crew-collection
+
+部署成功后，把公网首页发给三个部门即可；首页下面有飞行部、客舱服务部、保卫部三个“进入填写”按钮。

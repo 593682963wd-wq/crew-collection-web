@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: crew-collection-web
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT crew_collection_app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: CREW_RUNTIME_DIR
+        value: /var/data/crew-collection
+    disk:
+      name: crew-collection-data
+      mountPath: /var/data/crew-collection
+      sizeGB: 1

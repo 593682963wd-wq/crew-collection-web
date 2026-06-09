@@ -1,0 +1,53 @@
+{#
+  王迪工具台 · 共享页面骨架 (base skeleton)
+  ------------------------------------------------------------------
+  所有「新增 Flask 网页工具」都应继承本骨架：
+
+      {% extends "_base.html" %}
+      {% block shell_title %}我的新工具{% endblock %}
+      {% block content %} ...页面主体... {% endblock %}
+
+  好处：自动获得统一的 design token、组件样式、返回工具台导航条、
+  网格底纹、响应式与中文 lang，杜绝「每个页面像不同产品」。
+
+  可覆盖的 block：
+    page_title  —— <title> 文本（默认取 shell_title）
+    head        —— 额外 <link>/<meta>/<style>
+    shell_title —— 顶部返回条里显示的工具名（必填）
+    content     —— 页面主体（必填）
+    scripts     —— 页面底部脚本
+    container_class —— 主容器类（默认 wd-container；宽表页可用 "wd-container wd-container--wide"）
+
+  返回工具台地址默认 http://127.0.0.1:5066/，生产环境后端可注入
+  hub_home 变量覆盖（遵循「地址/端口不写死」原则）。
+#}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}{% block shell_title %}王迪工具台{% endblock %}{% endblock %} · 王迪工具台</title>
+
+  {# 单一权威设计层：token → 组件 → 外壳，顺序不可乱 #}
+  <link rel="stylesheet" href="/static/css/wangdi-tokens.css">
+  <link rel="stylesheet" href="/static/css/wangdi-base.css">
+  <link rel="stylesheet" href="/static/css/wangdi-shell.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="wd-page">
+
+  {# 统一返回条（复用 wangdi-shell.css，勿在页面里另写一套 header） #}
+  <header class="wd-shell-header">
+    <a class="wd-shell-back" href="{{ hub_home|default('http://127.0.0.1:5066/') }}">← 返回工具台</a>
+    <span class="wd-shell-title">{{ self.shell_title() }}</span>
+    <span class="wd-shell-spacer"></span>
+    <span class="wd-shell-brand">王迪工具台</span>
+  </header>
+
+  <main class="{% block container_class %}wd-container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

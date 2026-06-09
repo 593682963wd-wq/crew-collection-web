@@ -1,0 +1,140 @@
+/*
+ * 王迪工具台 · Design Token 单一事实源 (SSOT)
+ * ------------------------------------------------------------------
+ * 这是整个工具台「唯一权威」的设计变量层。颜色 / 字号 / 行高 / 间距 /
+ * 圆角 / 阴影 / 层级 / 过渡 一律从这里取值，禁止在页面里硬编码。
+ *
+ * 历史背景（为什么有这个文件）：
+ *   - 过去 tool_hub.html 自带一套 --bg=#18181b 的 zinc 暗色 token；
+ *   - 子工具用 wangdi-design.css 又定义了一套 --wd-bg=#0a0a0b 的纯黑 token；
+ *   - 两套颜色/命名互相打架 → 首页和子页看起来像两个产品。
+ *   本文件把基底统一收敛到「zinc-900 暗色体系」(首页门面值)，
+ *   命名统一用 --wd-* 前缀，作为今后所有新页面的唯一来源。
+ *
+ * 设计方向：工作台 / 数据密集型（airline 运行·排班·统计·审批·数据）。
+ *   主参考 Linear / IBM Carbon / ClickHouse / Sentry / Airtable / Cal.com，
+ *   不要套营销官网式大 hero。详见 docs/王迪工具台统一架构规范.md。
+ *
+ * 用法：新页面继承 templates/_base.html 即自动注入本文件，无需手动 link。
+ */
+
+:root {
+  /* ── 基底 / 表面（zinc-900 暗色体系，唯一权威值）────────────────── */
+  --wd-bg:         #18181b;   /* 页面背景 zinc-900，不是纯黑，长时间看不刺眼 */
+  --wd-bg-soft:    #1f1f23;   /* 次级背景 / 卡片底 */
+  --wd-bg-2:       #1a1a1f;   /* 更深的分区背景 */
+  --wd-surface:    #27272a;   /* 卡片 / 面板 zinc-800，与背景明显区分 */
+  --wd-surface-h:  #2e2e33;   /* 悬停态表面 */
+  --wd-surface-hi: #3f3f46;   /* 高亮表面 / 输入框底 */
+  --wd-border:     #2a2a30;   /* 默认边框（低对比，分区用） */
+  --wd-border-hi:  #3f3f46;   /* 清晰边框 zinc-700（卡片/输入框） */
+  --wd-border-2:   #52525b;   /* 强边框 / 焦点描边 */
+
+  /* ── 文字层级 ──────────────────────────────────────────────── */
+  --wd-text:       #fafafa;   /* 主文字 zinc-50 */
+  --wd-text-2:     #a1a1aa;   /* 次要文字 zinc-400（说明/描述） */
+  --wd-text-3:     #71717a;   /* 弱文字 zinc-500（eyebrow/占位/禁用） */
+
+  /* ── 语义色（两套旧 token 的交集，保持一致）──────────────────── */
+  --wd-blue:       #3b82f6;   /* 主品牌色 / 主操作 */
+  --wd-blue-h:     #60a5fa;   /* 主色悬停 */
+  --wd-blue-bg:    rgba(59,130,246,0.12);
+  --wd-blue-bd:    rgba(59,130,246,0.25);
+  --wd-blue-glow:  rgba(59,130,246,0.35);
+  --wd-purple:     #8b5cf6;
+  --wd-green:      #22c55e;   /* 成功 / 正常（红黄绿口径里的「绿」） */
+  --wd-green-bg:   rgba(34,197,94,0.12);
+  --wd-amber:      #f59e0b;   /* 警示 / 黄 */
+  --wd-amber-bg:   rgba(245,158,11,0.12);
+  --wd-red:        #ef4444;   /* 风险 / 红 / 错误 */
+  --wd-red-bg:     rgba(239,68,68,0.10);
+  --wd-cyan:       #06b6d4;
+  --wd-pink:       #ec4899;
+
+  /* ── 字号层级（视频痛点：禁止 16/18/15 乱写，一律取这里）──────── */
+  --wd-fs-eyebrow: 11px;      /* 大写小标签 */
+  --wd-fs-xs:      12px;      /* 辅助 / 表格密集态 */
+  --wd-fs-sm:      13px;      /* 次要正文 / 控件 */
+  --wd-fs-base:    14px;      /* 正文基准 */
+  --wd-fs-md:      16px;      /* h3 / 小标题 */
+  --wd-fs-lg:      20px;      /* h2 */
+  --wd-fs-xl:      26px;      /* h1 */
+  --wd-fs-2xl:     32px;      /* 大数字 / 仪表盘指标 */
+
+  /* ── 行高 ──────────────────────────────────────────────────── */
+  --wd-lh-tight:   1.25;
+  --wd-lh-base:    1.5;
+  --wd-lh-relaxed: 1.7;
+
+  /* ── 字重 ──────────────────────────────────────────────────── */
+  --wd-fw-normal:  400;
+  --wd-fw-medium:  500;
+  --wd-fw-semi:    600;
+  --wd-fw-bold:    700;
+
+  /* ── 间距刻度（8pt 体系，视频痛点：间距不要随手写）─────────────── */
+  --wd-space-0:    0;
+  --wd-space-1:    4px;
+  --wd-space-2:    8px;
+  --wd-space-3:    12px;
+  --wd-space-4:    16px;
+  --wd-space-5:    20px;
+  --wd-space-6:    24px;
+  --wd-space-8:    32px;
+  --wd-space-10:   40px;
+  --wd-space-12:   48px;
+
+  /* ── 圆角 ──────────────────────────────────────────────────── */
+  --wd-r-xs:  4px;
+  --wd-r-sm:  6px;
+  --wd-r-md:  10px;
+  --wd-r-lg:  14px;   /* 卡片默认 */
+  --wd-r-xl:  20px;
+  --wd-r-full: 999px;
+
+  /* ── 阴影 ──────────────────────────────────────────────────── */
+  --wd-shadow-sm:   0 1px 2px rgba(0,0,0,0.4);
+  --wd-shadow-md:   0 2px 8px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.04);
+  --wd-shadow-lg:   0 12px 28px -8px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.05);
+  --wd-shadow-glow: 0 0 0 3px var(--wd-blue-bg);
+
+  /* ── 布局尺寸 ──────────────────────────────────────────────── */
+  --wd-header-h:   56px;      /* 页头高度（与首页一致） */
+  --wd-shell-h:    48px;      /* 子页返回条高度（与 wangdi-shell.css 一致） */
+  --wd-sidebar-w:  164px;
+  --wd-content-max: 1100px;   /* 内容区最大宽度 */
+
+  /* ── 层级 z-index（统一管理，避免到处 9999）──────────────────── */
+  --wd-z-base:     1;
+  --wd-z-header:   200;
+  --wd-z-shell:    9999;
+  --wd-z-dropdown: 1000;
+  --wd-z-modal:    2000;
+  --wd-z-toast:    3000;
+
+  /* ── 过渡 ──────────────────────────────────────────────────── */
+  --wd-t-fast:   0.12s ease;
+  --wd-t-base:   0.18s ease;
+  --wd-t-slow:   0.28s ease;
+
+  /* ── 字体栈（全台统一，中英混排）────────────────────────────── */
+  --wd-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+             "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+  --wd-font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+
+  /* ── 首页同款（对齐 tool_hub.html 的真实质感）────────────────── */
+  --wd-card-bg:       #27272a;   /* 卡片底＝首页 --surface（比 bg 亮一档，关键） */
+  --wd-card-bg-hover: #2e2e33;   /* 卡片 hover 底 */
+  --wd-accent:        var(--wd-blue);       /* 卡片/页面主题色，可局部覆盖 --wd-accent */
+  --wd-accent-dim:    var(--wd-blue-bg);
+  --wd-grad-primary:  linear-gradient(135deg, var(--wd-blue), var(--wd-purple)); /* 招牌按钮渐变 */
+  --wd-grad-title:    linear-gradient(180deg, #fafafa, #a1a1aa);                 /* 白→灰渐变标题 */
+  --wd-shadow-card-hover: 0 18px 36px -12px rgba(0,0,0,0.45);                     /* 卡片悬浮阴影 */
+}
+
+/*
+ * 主题预留：默认 data-theme="dark"。今后若要加浅色 / 高对比主题，
+ * 只需在这里覆盖上面的变量，页面与组件无需改动（视频「主题不写散」原则）。
+ *
+ * [data-theme="light"] :root { --wd-bg:#ffffff; --wd-text:#18181b; ... }
+ */
